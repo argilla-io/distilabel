@@ -66,8 +66,16 @@ class TestDeitaFiltering:
         step = DeitaFiltering(data_budget=1, pipeline=Pipeline(name="zero-score"))
         step.load()
         rows = [
-            {"evol_instruction_score": 0.0, "evol_response_score": 1.0, "embedding": [1., 0.]},
-            {"evol_instruction_score": 0.5, "evol_response_score": 0.5, "embedding": [0., 1.]},
+            {
+                "evol_instruction_score": 0.0,
+                "evol_response_score": 1.0,
+                "embedding": [1.0, 0.0],
+            },
+            {
+                "evol_instruction_score": 0.5,
+                "evol_response_score": 0.5,
+                "embedding": [0.0, 1.0],
+            },
         ]
-        selected, = next(step.process(rows))
+        (selected,) = next(step.process(rows))
         assert selected["deita_score"] == 0.25
