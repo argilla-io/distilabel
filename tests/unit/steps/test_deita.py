@@ -61,3 +61,21 @@ class TestDeitaFiltering:
                 "nearest_neighbor_distance": 1.9042812683723933,
             }
         ]
+
+    def test_zero_score_does_not_outrank_positive_product(self) -> None:
+        step = DeitaFiltering(data_budget=1, pipeline=Pipeline(name="zero-score"))
+        step.load()
+        rows = [
+            {
+                "evol_instruction_score": 0.0,
+                "evol_response_score": 1.0,
+                "embedding": [1.0, 0.0],
+            },
+            {
+                "evol_instruction_score": 0.5,
+                "evol_response_score": 0.5,
+                "embedding": [0.0, 1.0],
+            },
+        ]
+        (selected,) = next(step.process(rows))
+        assert selected["deita_score"] == 0.25

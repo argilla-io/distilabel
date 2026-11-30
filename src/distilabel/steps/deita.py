@@ -175,17 +175,17 @@ class DeitaFiltering(GlobalStep):
             evol_instruction_score = input_.get("evol_instruction_score")
             evol_response_score = input_.get("evol_response_score")
 
-            if evol_instruction_score and evol_response_score:
+            if evol_instruction_score is not None and evol_response_score is not None:
                 deita_score = evol_instruction_score * evol_response_score
                 score_computed_with = ["evol_instruction_score", "evol_response_score"]
-            elif evol_instruction_score:
+            elif evol_instruction_score is not None:
                 self._logger.warning(
                     "Response score is missing for the instruction-response pair. Using"
                     " instruction score as DEITA score."
                 )
                 deita_score = evol_instruction_score
                 score_computed_with = ["evol_instruction_score"]
-            elif evol_response_score:
+            elif evol_response_score is not None:
                 self._logger.warning(
                     "Instruction score is missing for the instruction-response pair. Using"
                     " response score as DEITA score."
