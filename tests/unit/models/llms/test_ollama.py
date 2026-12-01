@@ -12,16 +12,24 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import gc
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import nest_asyncio
 import pytest
+from pydantic import ValidationError
 
 from distilabel.models.llms.ollama import OllamaLLM
 
 
 @patch("ollama.AsyncClient")
 class TestOllamaLLM:
+    @pytest.mark.filterwarnings("error::pytest.PytestUnraisableExceptionWarning")
+    def test_missing_model_validation_error(self, _: MagicMock) -> None:
+        with pytest.raises(ValidationError, match="model"):
+            OllamaLLM()
+        gc.collect()
+
     def test_no_tokenizer_magpie_raise_value_error(self, _: MagicMock) -> None:
         with pytest.raises(
             ValueError,
