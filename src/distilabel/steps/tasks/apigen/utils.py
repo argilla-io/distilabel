@@ -13,8 +13,10 @@
 # limitations under the License.
 
 import importlib.util
+import inspect
 import re
 import signal
+from functools import partial
 from typing import TYPE_CHECKING, Any, Callable, Dict, TypedDict, Union
 
 from distilabel.steps.base import Step, StepInput
@@ -151,10 +153,14 @@ def execute_from_response(
 
     try:
         if call_answer:
-            result = run_function_with_timeout(function, 5, *call_answer.values())
-        else:
-            # There can be functions that do not require arguments
-            result = run_function_with_timeout(function, 5)
+            try:
+                inspect.signature(function).bind_partial(**call_answer)
+            except (TypeError, ValueError):
+                # Legacy tool libraries can use positional arguments with different names.
+                function = partial(function, *call_answer.values())
+            else:
+                function = partial(function, **call_answer)
+        result = run_function_with_timeout(function, 5)
         return FunctionResult(keep=True, execution_result=str(result))
     except Exception as e:
         return FunctionResult(keep=False, execution_result=str(e))
