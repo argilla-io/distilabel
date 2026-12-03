@@ -486,8 +486,8 @@ class MathShepherdCompleter(Task):
                     continue
                 if completion[-1] == golden_answers[instruction_i]:
                     label = f" {self.tags[0]}"
-                    # If we found one, it's enough as we are doing Hard Estimation
-                    continue
+                    # A single correct continuation is sufficient for hard estimation.
+                    break
             # In case we had no solutions from the previous step, otherwise we would have
             # an IndexError
             if not solutions[solution_i]:

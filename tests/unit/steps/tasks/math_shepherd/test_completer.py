@@ -14,6 +14,7 @@
 
 import textwrap
 from typing import TYPE_CHECKING, Any, Dict, List
+from unittest.mock import patch
 
 import pytest
 
@@ -84,6 +85,34 @@ DUMMY_STEPS = [
 
 
 class TestMathShepherdCompleter:
+    @pytest.mark.parametrize(
+        "generation",
+        [
+            "The answer is: 2---unparseable",
+            "unparseable---The answer is: 2",
+            "The answer is: 2",  # The parser pads missing completions.
+        ],
+    )
+    def test_successful_completion_keeps_step_positive(self, generation: str):
+        task = MathShepherdCompleter(llm=MathShepherdCompleterLLM(), N=2)
+        task.load()
+        row = {
+            "instruction": "1 + 1?",
+            "golden_solution": ["The answer is: 2"],
+            "solutions": [
+                ["Step 1: Count one.", "Step 2: Add one.", "The answer is: 2"]
+            ],
+        }
+        response = {
+            "generations": [generation],
+            "statistics": {"input_tokens": [8], "output_tokens": [8]},
+        }
+        with patch.object(
+            MathShepherdCompleterLLM, "generate_outputs", return_value=[response]
+        ):
+            annotated = next(task.process([row]))
+        assert annotated[0]["solutions"][0][0] == "Step 1: Count one. +"
+
     @pytest.mark.parametrize(
         "steps, num_completions",
         [
