@@ -37,6 +37,11 @@ from distilabel.steps.tasks.apigen.utils import (
             {"initial_velocity": "10", "acceleration": "5", "time": "2"},
             {"execution_result": "20", "keep": True},
         ),
+        (
+            "final_velocity",
+            {"time": 2, "acceleration": 5, "initial_velocity": 10},
+            {"execution_result": "20", "keep": True},
+        ),
         # Different names for the arguments but correctly positioned
         (
             "final_velocity",
@@ -75,3 +80,13 @@ def test_execute_from_response(
     final_velocity = getattr(libpath, function_name, None)
     result = execute_from_response(final_velocity, answer)
     assert result == expected_result
+
+
+def test_keyword_only_tool_argument():
+    def lookup(store="retail", *, order_id):
+        return f"{store}/{order_id}"
+
+    assert execute_from_response(lookup, {"order_id": 42}) == {
+        "keep": True,
+        "execution_result": "retail/42",
+    }
