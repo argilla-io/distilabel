@@ -418,7 +418,8 @@ class AsyncLLM(LLM):
         if sys.meta_path is None:
             return
 
-        if self._new_event_loop:
+        # Validation can fail before Pydantic initializes private attributes.
+        if getattr(self, "_new_event_loop", False):
             if self._event_loop.is_running():
                 self._event_loop.stop()
             self._event_loop.close()
