@@ -121,6 +121,14 @@ hide: toc
 
 <div class="grid cards" markdown>
 
+-   __Create a named entity recognition dataset__
+
+    ---
+
+    Label equipment parts and facility names in maintenance records with token-aligned BIO tags.
+
+    [:octicons-arrow-right-24: Example](examples/maintenance_ner.md)
+
 -   __Benchmarking with distilabel__
 
     ---
