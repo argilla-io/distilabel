@@ -31,7 +31,7 @@ class AtlasCloudLLM(OpenAILLM):
 
     Attributes:
         model: the model name to use for the LLM e.g. "deepseek-ai/deepseek-v4-flash".
-            Supported models can be found [here](https://atlascloud.ai/models).
+            Supported models can be found [here](https://atlascloud.ai/models?utm_source=github&utm_medium=link&utm_campaign=distilabel).
         base_url: the base URL to use for the Atlas Cloud API can be set with `ATLASCLOUD_BASE_URL`.
             Defaults to `None` which means that the value set for the environment variable
             `ATLASCLOUD_BASE_URL` will be used, or "https://api.atlascloud.ai/v1" if not set.
