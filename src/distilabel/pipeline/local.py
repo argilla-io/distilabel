@@ -70,6 +70,14 @@ def _init_worker(
         os.environ[SIGINT_HANDLER_CALLED_ENV_NAME] = "1"
 
     signal.signal(signal.SIGINT, signal_handler)
+    if "fsspec.asyn" in sys.modules:
+        import fsspec.asyn
+
+        fsspec.asyn.reset_lock()
+    if "fsspec.spec" in sys.modules:
+        import fsspec.spec
+
+        fsspec.spec.AbstractFileSystem.clear_instance_cache()
     set_pipeline_running_env_variables(pipeline_name, pipeline_cache_id)
     setup_logging(log_queue)
 
