@@ -408,6 +408,7 @@ class DAG(_Serializable):
 
                     # Validate routing batch function (if any)
                     predecessors = list(self.get_step_predecessors(step.name))  # type: ignore
+                    self._validate_group_columns(step, predecessors)
                     self._validate_convergence_step(
                         step,  # type: ignore
                         predecessors,
@@ -458,6 +459,38 @@ class DAG(_Serializable):
 
         step_input_parameter = step.get_process_step_input()
         self._validate_process_step_input_parameter(step.name, step_input_parameter)  # type: ignore
+
+    def _validate_group_columns(self, step: "_Step", predecessors: List[str]) -> None:
+        """Check sibling task expansion before batching hides unequal row counts."""
+        from distilabel.steps.columns.group import GroupColumns
+        from distilabel.steps.tasks.base import Task
+
+        if (
+            not isinstance(step, GroupColumns)
+            or type(step).process is not GroupColumns.process
+        ):
+            return
+
+        rows_by_source = {}
+        for name in predecessors:
+            task = self.get_step(name)[STEP_ATTR_NAME]
+            if not isinstance(task, Task) or type(task).process is not Task.process:
+                continue
+
+            sources = list(self.get_step_predecessors(name))
+            if len(sources) != 1 or self.get_step(sources[0]).get(
+                ROUTING_BATCH_FUNCTION_ATTR_NAME
+            ):
+                continue
+
+            rows = 1 if task.group_generations else task.num_generations
+            other, count = rows_by_source.setdefault(sources[0], (name, rows))
+            if count != rows:
+                raise DistilabelUserError(
+                    f"GroupColumns '{step.name}' joins rows by position, but '{other}' "
+                    f"and '{name}' produce {count} and {rows} rows per input. Use the "
+                    "same row count, e.g. set group_generations=True on both tasks."
+                )
 
     def _validate_convergence_step(
         self,
